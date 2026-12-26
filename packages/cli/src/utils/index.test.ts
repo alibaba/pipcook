@@ -83,16 +83,26 @@ test.serial('default logger', (t) => {
   const stubLog = sinon.stub(console, 'log');
   const stubWarn = sinon.stub(console, 'warn');
   const stubError = sinon.stub(console, 'error');
+  const clock = sinon.useFakeTimers({ now: new Date(2024, 0, 15, 9, 8, 7, 6), toFake: ['Date'] });
   utils.logger.info('info');
+  clock.tick(1000);
   utils.logger.warn('warn');
   utils.logger.success('success');
   utils.logger.fail('fail', true, -1);
   utils.logger.fail('fail and not exit', false);
   utils.logger.fail('fail and not exit');
   utils.logger.start('start');
-  t.true(stubLog.calledThrice, 'spinner.start should be called thrice');
-  t.true(stubWarn.calledOnce, 'spinner.warn should be called once');
-  t.true(stubError.calledThrice, 'spinner.fail should be called thrice');
+  t.deepEqual(stubLog.args, [
+    ['[09:08:07:006] [info]: info'],
+    ['[09:08:08:006] [success]: success'],
+    ['[09:08:08:006] [start]: start']
+  ]);
+  t.deepEqual(stubWarn.args, [['[09:08:08:006] [warn]: warn']]);
+  t.deepEqual(stubError.args, [
+    ['[09:08:08:006] [fail]: fail'],
+    ['[09:08:08:006] [fail]: fail and not exit'],
+    ['[09:08:08:006] [fail]: fail and not exit']
+  ]);
   t.true(subExit.calledTwice, 'process.exit should be called twice');
 });
 

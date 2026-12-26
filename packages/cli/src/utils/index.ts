@@ -175,13 +175,15 @@ export interface Logger {
   warn(message: string): void;
 }
 
+const logTime = (): string => dateformat(new Date(), '[hh:MM:ss:l]');
+
 export class TtyLogger implements Logger {
   private spinner: realOra.Ora;
 
   constructor() {
     this.spinner = realOra({
       stream: process.stdout,
-      prefixText: (): string => dateformat(new Date(), '[hh:MM:ss:l]')
+      prefixText: logTime
     });
   }
 
@@ -211,26 +213,26 @@ export class TtyLogger implements Logger {
 
 export class DefaultLogger implements Logger {
   success(message: string): void {
-    console.log('[success]: ' + message);
+    console.log(`${logTime()} [success]: ${message}`);
   }
 
   fail(message: string, exit = true, code = 1): void {
-    console.error('[fail]: ' + message);
+    console.error(`${logTime()} [fail]: ${message}`);
     if (exit) {
       process.exit(code);
     }
   }
 
   info(message: string): void {
-    console.log('[info]: ' + message);
+    console.log(`${logTime()} [info]: ${message}`);
   }
 
   warn(message: string): void {
-    console.warn('[warn]: ' + message);
+    console.warn(`${logTime()} [warn]: ${message}`);
   }
 
   start(message: string): void {
-    console.log('[start]: ' + message);
+    console.log(`${logTime()} [start]: ${message}`);
   }
 }
 
